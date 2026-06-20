@@ -1,0 +1,1 @@
+"""Overlapping text chunk splitting."""
