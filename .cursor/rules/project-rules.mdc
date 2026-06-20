@@ -1,3 +1,7 @@
+---
+alwaysApply: true
+---
+
 You are helping build a local PDF RAG chat web app for a Pegatron AI Engineer assignment.
 
 Always read docs/project_context.md before making architectural decisions.
