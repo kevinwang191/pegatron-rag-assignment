@@ -1,0 +1,18 @@
+You are helping build a local PDF RAG chat web app for a Pegatron AI Engineer assignment.
+
+Always read docs/project_context.md before making architectural decisions.
+
+Rules:
+- Do not use GPT/Gemini/OpenAI to parse PDF files.
+- PDF text extraction must be done with PyMuPDF.
+- LLM can only be used for text-to-text generation after text is extracted.
+- Keep backend code modular.
+- Preserve page metadata for each chunk.
+- Return retrieved sources with answers.
+- Use ChromaDB as local vector store.
+- Use OpenAI embeddings and chat model through backend only.
+- Do not expose API keys in frontend.
+- Do not add unnecessary features unless requested.
+- Prefer simple, reliable demo code.
+- Before coding, explain the implementation plan.
+- After coding, summarize changed files and test steps.
