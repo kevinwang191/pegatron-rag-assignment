@@ -25,6 +25,7 @@ class Settings(BaseSettings):
         BeforeValidator(_parse_cors_origins),
     ] = ["http://localhost:5173"]
     openai_api_key: str = ""
+    embedding_model: str = "text-embedding-3-small"
     chroma_persist_dir: str = "app/data/chroma"
     chunk_size: int = 1000
     chunk_overlap: int = 150
