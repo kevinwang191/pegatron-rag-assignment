@@ -1,8 +1,8 @@
 # Pegatron RAG Chat
-A lightweight PDF question-answering system built with Retrieval-Augmented Generation (RAG), FastAPI, React, OpenAI, and ChromaDB.
+
 ## Project Overview
 
-Pegatron RAG Chat is a lightweight Retrieval-Augmented Generation (RAG) web application that allows users to upload a PDF and ask questions grounded in its content. The system extracts, indexes, and retrieves relevant document sections before generating responses with source citations.
+Pegatron RAG Chat is a local web application for PDF question answering. Users upload a PDF, the system indexes its content, and answers questions grounded in that document using RAG (Retrieval-Augmented Generation). Responses include source citations with page numbers.
 
 ## Features
 
@@ -35,7 +35,8 @@ pegatron-rag-assignment/
 │   └── src/                 # React UI components and API client
 ├── docs/
 │   ├── project_context.md
-│   └── architecture.md
+│   ├── architecture.md
+│   └── ai_work_log.md
 └── README.md
 ```
 
@@ -48,7 +49,7 @@ cd backend
 python -m venv venv
 venv\Scripts\activate          # Windows
 pip install -r requirements.txt
-copy .env.example .env           # or copy from backend/.env.example
+copy .env.example .env
 ```
 
 Edit `backend/.env` and set your OpenAI API key:
@@ -92,8 +93,8 @@ Open http://localhost:5173 in your browser. API docs are available at http://loc
 
 Example questions:
 
-- Summarize this document
-- Compare LightRAG with GraphRAG
+- summary this document
+- compare LightRAG with GraphRAG
 - Performance of ablated versions of LightRAG
 
 The first question uses map-reduce summarization (`POST /summary`). The others use semantic retrieval (`POST /ask`) and display answer sources with page numbers.

@@ -23,10 +23,10 @@ sequenceDiagram
   participant User
   participant Frontend
   participant API
-  participant PDF as pdf_extractor
-  participant Chunker
-  participant Embedder
-  participant Store as vector_store
+  participant PDF as pdf_service
+  participant Chunker as chunk_service
+  participant Embedder as embedding_service
+  participant Store as vector_store_service
 
   User->>Frontend: Upload PDF
   Frontend->>API: POST /upload
@@ -70,7 +70,7 @@ sequenceDiagram
   participant LLM
 
   User->>Frontend: Ask question
-  Frontend->>API: POST /chat
+  Frontend->>API: POST /ask
   API->>Retriever: Embed query, retrieve top-k
   Retriever-->>API: Relevant chunks + page numbers
   API->>LLM: Prompt with retrieved context only
@@ -130,54 +130,52 @@ The LLM has a maximum context of ~10K tokens. Long documents are handled at two 
 ```
 app/
 ├── api/routes/
-│   ├── health.py       # GET /health
-│   ├── upload.py       # POST /upload
-│   ├── chat.py         # POST /chat
-│   └── settings.py     # GET/PUT /settings
+│   └── health.py              # GET /health
+├── routes/
+│   ├── document_routes.py     # POST /upload
+│   └── chat_routes.py         # POST /ask, POST /summary
 ├── services/
-│   ├── pdf_extractor   # PyMuPDF page extraction
-│   ├── text_cleaner    # Text normalization
-│   ├── chunker         # Overlapping split
-│   ├── embedder        # OpenAI embeddings
-│   ├── vector_store    # ChromaDB CRUD
-│   ├── retriever       # Semantic search
-│   ├── llm_client      # gpt-4o-mini calls
-│   ├── rag_pipeline    # Q&A orchestration
-│   └── summarizer      # Map-reduce summary
-├── models/schemas      # Request/response models
-└── core/config         # Environment settings
+│   ├── pdf_service            # PyMuPDF page extraction
+│   ├── text_cleaner           # Text normalization
+│   ├── chunk_service          # Overlapping split
+│   ├── embedding_service      # OpenAI embeddings
+│   ├── vector_store_service   # ChromaDB CRUD and search
+│   ├── rag_service            # Retrieval + Q&A
+│   └── summary_service        # Map-reduce summary
+├── models/schemas             # Request/response models
+└── config.py                  # Environment settings
 ```
 
-## API Contract (Planned)
+## API Contract
+
+### GET /health
+
+- **Response:** `{ "status": "ok" }`
 
 ### POST /upload
 
-- **Request:** multipart PDF file
-- **Response:** `{ "doc_id": "...", "pages": 12, "chunks": 45 }`
+- **Request:** multipart form with `file` (PDF); optional `chunk_size`, `chunk_overlap`
+- **Response:** `{ "document_id", "filename", "pages_extracted", "chunks_created", "status" }`
 
-### POST /chat
+### POST /ask
 
-- **Request:** `{ "doc_id": "...", "question": "...", "mode": "qa" | "summary" }`
-- **Response:** `{ "answer": "...", "sources": [{ "text": "...", "page": 3 }] }`
+- **Request:** `{ "document_id": "...", "question": "...", "top_k": 5 }`
+- **Response:** `{ "answer": "...", "sources": [{ "chunk_id", "page_number", "chunk_index", "text_preview", "distance" }] }`
 
-### GET /settings
+### POST /summary
 
-- **Response:** `{ "chunk_size": 1000, "chunk_overlap": 150, "top_k": 5 }`
-
-### PUT /settings
-
-- **Request:** `{ "chunk_size": 800, "chunk_overlap": 100, "top_k": 7 }`
-- **Response:** updated settings object
+- **Request:** `{ "document_id": "..." }`
+- **Response:** `{ "summary": "...", "method": "map-reduce", "chunks_used": 45 }`
 
 ## Frontend Component Map
 
 | Component        | Backend Interaction              |
 |------------------|----------------------------------|
 | `DocumentUpload` | POST /upload                     |
-| `ChatPanel`      | POST /chat                       |
-| `MessageList`    | Displays chat history            |
-| `SourceChunks`   | Renders `sources` from /chat     |
-| `SettingsPanel`  | GET/PUT /settings                |
+| `ChatPanel`      | POST /ask or POST /summary       |
+| `MessageList`    | Displays answer                  |
+| `SourceChunks`   | Renders `sources` from /ask      |
+| `SettingsPanel`  | Local UI settings (chunk_size, chunk_overlap, top_k) |
 
 ## Default Settings
 

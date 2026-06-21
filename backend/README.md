@@ -20,58 +20,80 @@ venv\Scripts\activate
 source venv/bin/activate
 
 pip install -r requirements.txt
+copy .env.example .env
 ```
 
-Copy environment variables from the project root:
-
-```bash
-cp ../.env.example ../.env
-# Edit ../.env and set OPENAI_API_KEY
-```
+Edit `backend/.env` and set `OPENAI_API_KEY`.
 
 ## Run
 
 ```bash
+cd backend
 uvicorn app.main:app --reload --port 8000
 ```
 
-API docs will be available at `http://localhost:8000/docs` once implemented.
+API docs: http://localhost:8000/docs
 
-## Intended API Endpoints
+## API Endpoints
 
-| Method | Path       | Description                          |
-|--------|------------|--------------------------------------|
-| GET    | `/health`  | Health check                         |
-| POST   | `/upload`  | Upload PDF and index into ChromaDB   |
-| POST   | `/chat`    | Ask a question or request a summary  |
-| GET    | `/settings`| Get current RAG settings             |
-| PUT    | `/settings`| Update chunk_size, overlap, top_k    |
+| Method | Path        | Description                              |
+|--------|-------------|------------------------------------------|
+| GET    | `/health`   | Health check                             |
+| POST   | `/upload`   | Upload PDF and index into ChromaDB       |
+| POST   | `/ask`      | RAG question answering with sources      |
+| POST   | `/summary`  | Map-reduce document summary              |
+
+### POST /upload
+
+- **Request:** multipart form with `file` (PDF), optional `chunk_size`, `chunk_overlap`
+- **Response:** `{ "document_id", "filename", "pages_extracted", "chunks_created", "status" }`
+
+### POST /ask
+
+- **Request:** `{ "document_id", "question", "top_k" }`
+- **Response:** `{ "answer", "sources": [{ "chunk_id", "page_number", "chunk_index", "text_preview", "distance" }] }`
+
+### POST /summary
+
+- **Request:** `{ "document_id" }`
+- **Response:** `{ "summary", "method", "chunks_used" }`
 
 ## Project Structure
 
 ```
 backend/
 ├── app/
-│   ├── main.py              # FastAPI entry point
-│   ├── api/routes/          # HTTP route handlers
-│   ├── core/config.py       # Settings loader
-│   ├── models/schemas.py    # Pydantic models
-│   ├── services/            # Business logic modules
-│   └── data/                # ChromaDB persistence (gitignored)
+│   ├── main.py
+│   ├── config.py
+│   ├── routes/
+│   │   ├── document_routes.py   # POST /upload
+│   │   └── chat_routes.py       # POST /ask, POST /summary
+│   ├── api/routes/
+│   │   └── health.py            # GET /health
+│   ├── models/schemas.py
+│   └── services/
+│       ├── pdf_service.py
+│       ├── text_cleaner.py
+│       ├── chunk_service.py
+│       ├── embedding_service.py
+│       ├── vector_store_service.py
+│       ├── rag_service.py
+│       └── summary_service.py
+├── storage/
+│   ├── uploads/                 # Uploaded PDFs (gitignored)
+│   └── chroma/                  # ChromaDB data (gitignored)
 ├── requirements.txt
 └── README.md
 ```
 
 ## Services
 
-| Module            | Responsibility                        |
-|-------------------|---------------------------------------|
-| `pdf_extractor`   | Page-by-page text extraction (PyMuPDF)|
-| `text_cleaner`    | Normalize extracted text              |
-| `chunker`         | Split text into overlapping chunks    |
-| `embedder`        | OpenAI text-embedding-3-small         |
-| `vector_store`    | ChromaDB read/write                   |
-| `retriever`       | Top-k semantic search                 |
-| `llm_client`      | gpt-4o-mini text generation           |
-| `rag_pipeline`    | Normal Q&A orchestration              |
-| `summarizer`      | Map-reduce summary flow               |
+| Module                  | Responsibility                          |
+|-------------------------|-----------------------------------------|
+| `pdf_service`           | Page-by-page PDF extraction (PyMuPDF)   |
+| `text_cleaner`          | Text normalization                      |
+| `chunk_service`         | Overlapping chunk splitting             |
+| `embedding_service`     | OpenAI `text-embedding-3-small`         |
+| `vector_store_service`  | ChromaDB persistence and search         |
+| `rag_service`           | Retrieval + grounded Q&A                |
+| `summary_service`       | Map-reduce document summarization       |
