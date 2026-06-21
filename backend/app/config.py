@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 150
     top_k: int = 5
+    llm_max_context_tokens: int = 10000
 
 
 settings = Settings()

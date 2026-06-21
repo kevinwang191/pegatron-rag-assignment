@@ -28,3 +28,13 @@ class SourceChunkResponse(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     sources: list[SourceChunkResponse]
+
+
+class SummaryRequest(BaseModel):
+    document_id: str
+
+
+class SummaryResponse(BaseModel):
+    summary: str
+    method: str = Field(default="map-reduce")
+    chunks_used: int
