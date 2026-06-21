@@ -9,7 +9,7 @@ from typing import Any
 import chromadb
 from chromadb.api.models.Collection import Collection
 
-from app.config import settings
+from app.config import resolve_backend_path, settings
 
 REQUIRED_CHUNK_KEYS = {"chunk_id", "text", "page_number", "chunk_index"}
 
@@ -37,8 +37,8 @@ def _collection_name(document_id: str) -> str:
 
 def _resolve_persist_dir(persist_dir: str | Path | None) -> Path:
     if persist_dir is None:
-        return Path(settings.chroma_persist_dir)
-    return Path(persist_dir)
+        return resolve_backend_path(settings.chroma_persist_dir)
+    return resolve_backend_path(persist_dir)
 
 
 def _format_chunk(

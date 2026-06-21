@@ -1,9 +1,20 @@
 """Application settings loaded from environment variables."""
 
+from pathlib import Path
 from typing import Annotated
 
 from pydantic import BeforeValidator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+
+
+def resolve_backend_path(path: str | Path) -> Path:
+    """Resolve storage paths relative to the backend/ directory."""
+    resolved = Path(path)
+    if not resolved.is_absolute():
+        resolved = BACKEND_ROOT / resolved
+    return resolved
 
 
 def _parse_cors_origins(value: str | list[str]) -> list[str]:
