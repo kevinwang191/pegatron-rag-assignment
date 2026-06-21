@@ -1,0 +1,45 @@
+"""Chat and question-answering routes."""
+
+from fastapi import APIRouter, HTTPException
+
+from app.models.schemas import AskRequest, AskResponse, SourceChunkResponse
+from app.services.rag_service import (
+    RagGenerationError,
+    RagService,
+    RagValidationError,
+)
+from app.services.vector_store_service import CollectionNotFoundError
+
+router = APIRouter(tags=["chat"])
+
+
+@router.post("/ask", response_model=AskResponse)
+def ask_question(request: AskRequest) -> AskResponse:
+    """Answer a question using retrieved document context."""
+    rag_service = RagService()
+    try:
+        result = rag_service.ask(
+            document_id=request.document_id,
+            question=request.question,
+            top_k=request.top_k,
+        )
+    except RagValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except CollectionNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RagGenerationError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return AskResponse(
+        answer=result.answer,
+        sources=[
+            SourceChunkResponse(
+                chunk_id=source.chunk_id,
+                page_number=source.page_number,
+                chunk_index=source.chunk_index,
+                text_preview=source.text_preview,
+                distance=source.distance,
+            )
+            for source in result.sources
+        ],
+    )

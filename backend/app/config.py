@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     ] = ["http://localhost:5173"]
     openai_api_key: str = ""
     embedding_model: str = "text-embedding-3-small"
+    openai_chat_model: str = "gpt-4o-mini"
     chroma_persist_dir: str = "storage/chroma"
     chunk_size: int = 1000
     chunk_overlap: int = 150
