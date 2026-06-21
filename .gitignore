@@ -20,6 +20,10 @@ dist/
 # ChromaDB / local data
 backend/app/data/*
 !backend/app/data/.gitkeep
+backend/storage/chroma/*
+!backend/storage/.gitkeep
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
 
 # IDE
 .vscode/
